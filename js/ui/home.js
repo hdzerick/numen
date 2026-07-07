@@ -38,6 +38,7 @@ export function render(root) {
       </div>
     </header>
 
+    <div class="stagger">
     <p class="sub-greeting">${focoTxt}</p>
 
     <button class="card daily-card ${done ? 'done' : ''}" id="btn-daily">
@@ -69,6 +70,7 @@ export function render(root) {
         <span class="mode-name">Precisión</span>
         <span class="mode-sub">10 ejercicios, sin prisa, puntería fina</span>
       </button>
+    </div>
     </div>
   `;
 

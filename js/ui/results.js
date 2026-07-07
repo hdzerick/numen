@@ -2,7 +2,7 @@
 // RESULTADOS — resumen de sesión: aciertos, XP, racha, insignias, récords
 // =============================================================================
 
-import { go } from '../app.js';
+import { go, countUp, haptic } from '../app.js';
 
 const MODE_TITLES = {
   guided: 'Sesión completada', practice: 'Práctica completada', sprint: 'Sprint terminado',
@@ -44,8 +44,8 @@ export function render(root, summary) {
 
       <div class="results-stats">
         <div class="card rstat"><div class="v num">${summary.correct}/${summary.total}</div><div class="k">aciertos</div></div>
-        <div class="card rstat"><div class="v num ${pct >= 80 ? 'good' : ''}">${pct}%</div><div class="k">precisión</div></div>
-        <div class="card rstat"><div class="v num xp">+${summary.xp}</div><div class="k">XP</div></div>
+        <div class="card rstat"><div class="v num ${pct >= 80 ? 'good' : ''}" data-count="${pct}" data-suffix="%">0%</div><div class="k">precisión</div></div>
+        <div class="card rstat"><div class="v num xp" data-count="${summary.xp}" data-prefix="+">+0</div><div class="k">XP</div></div>
       </div>
 
       ${notes.map(n => `
@@ -61,4 +61,26 @@ export function render(root, summary) {
   `;
 
   root.querySelector('#res-home').addEventListener('click', () => go('home'));
+
+  // Los números clave suben desde cero (percepción de logro)
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = prefix + to + suffix; return;
+    }
+    const start = performance.now();
+    (function tick(now) {
+      const p = Math.min(1, (now - start) / 750);
+      const v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      el.textContent = prefix + v + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  });
+
+  // Un pulso háptico de celebración proporcional al desempeño
+  if (perfect) haptic([12, 50, 12, 50, 20]);
+  else if (summary.newBadges && summary.newBadges.length) haptic([10, 40, 15]);
+  else haptic(10);
 }

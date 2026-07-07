@@ -12,9 +12,12 @@ import * as profile from './ui/profile.js';
 
 const VIEWS = { home, map, lesson, game, results, profile };
 const TABS = ['home', 'map', 'profile'];       // vistas con barra inferior
+// Jerarquía para decidir la dirección de la transición (adelante vs. atrás)
+const DEPTH = { home: 0, map: 0, profile: 0, lesson: 1, game: 2, results: 3 };
 
 const app = document.getElementById('app');
 const tabbar = document.getElementById('tabbar');
+let currentView = null;
 
 export function go(view, params = {}) {
   const mod = VIEWS[view];
@@ -29,9 +32,43 @@ export function go(view, params = {}) {
   tabbar.querySelectorAll('.tab').forEach(t =>
     t.classList.toggle('active', t.dataset.tab === view));
 
+  // Dirección de la transición: hacia atrás si bajamos en la jerarquía
+  const back = currentView !== null && (DEPTH[view] ?? 0) < (DEPTH[currentView] ?? 0);
   app.innerHTML = '';
   window.scrollTo(0, 0);
   mod.render(app, params);
+
+  // Reinicia la animación de entrada de la vista
+  app.classList.remove('view-enter');
+  void app.offsetWidth;                       // fuerza reflow para reejecutar
+  app.dataset.nav = back ? 'back' : 'forward';
+  app.classList.add('view-enter');
+
+  currentView = view;
+}
+
+// Feedback háptico sutil (solo donde el dispositivo lo soporta; iOS lo ignora
+// en Safari, así que nunca molesta). Se usa en aciertos y acciones clave.
+export function haptic(ms = 8) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+
+// Cuenta ascendente de un número (para XP, precisión en resultados)
+export function countUp(el, to, { duration = 700, suffix = '', decimals = 0 } = {}) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = to.toFixed(decimals) + suffix;
+    return;
+  }
+  const start = performance.now();
+  const from = 0;
+  function tick(now) {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);       // ease-out cúbico
+    el.textContent = (from + (to - from) * eased).toFixed(decimals) + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = to.toFixed(decimals) + suffix;
+  }
+  requestAnimationFrame(tick);
 }
 
 tabbar.addEventListener('click', e => {

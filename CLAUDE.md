@@ -50,6 +50,24 @@ matemáticas aplicadas a economía y política.
 - Repo GitHub + GitHub Pages. Deploy = commit + push a `main`.
 - Recordar: subir versión de `CACHE` en `sw.js` en cada cambio visible.
 
+## Sistema de movimiento (craft visual)
+- Tokens en `:root`: curvas `--ease-out/-in/-spring/-standard` y duraciones `--dur*`.
+- Filosofía Emil Kowalski: el movimiento comunica jerarquía y continuidad, nunca decora.
+  - Transición de vista direccional en `go()` (`.view-enter` + `data-nav`, jerarquía `DEPTH`).
+  - Entradas escalonadas: envolver contenido en `.stagger`; nodos del mapa animan solos.
+  - Press feedback con resorte (scale .92–.965), sombras de elevación al presionar.
+  - Acierto: check SVG dibujado (`fb-check`); error: shake. Reto/resultados: count-up desde 0.
+  - Háptico sutil vía `haptic()` (iOS Safari lo ignora, nunca molesta).
+- **Siempre** respetar `prefers-reduced-motion` (ya hay un bloque global que lo anula).
+- Escala de elevación: `--shadow-xs/-/-md/-lg/-accent`. No inventar sombras sueltas.
+
+## Nota de desarrollo local
+- Usar `python devserver.py <puerto>` (envía `no-store`) para que el navegador no cachee
+  módulos ES durante la construcción. En producción el cacheo lo maneja `sw.js`.
+- El preview corre desde `Proyecto Kasparov/.claude/launch.json` (config "numen").
+
 ## Estado actual
-- **Versión:** v1 en construcción (2026-07-06).
-- **Pendiente:** ver bitácora de la sesión en curso.
+- **Versión:** v1 (2026-07-06). App funcional + **rediseño de craft visual aplicado**
+  (animación tipo resorte, micro-interacciones, transiciones, profundidad, tipografía).
+- **Verificado** en preview 375–393px: home, juego, resultados, mapa, sin errores de consola.
+- **Pendiente:** publicar en GitHub Pages (Erick creando cuenta personal) para instalar en iPhone.

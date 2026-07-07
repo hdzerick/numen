@@ -5,7 +5,7 @@
 
 import { skillById } from '../curriculum.js';
 import { createSession, startClock, timeLeft, isOver, nextExercise, submitAnswer, finishSession } from '../engine.js';
-import { go } from '../app.js';
+import { go, haptic } from '../app.js';
 
 let clockInterval = null;
 
@@ -81,7 +81,7 @@ function serveNext(session, els, fixedTotal) {
 
   els.exercise.innerHTML = `
     <div class="exercise-skill">${skill.name}</div>
-    <div class="exercise-q ${ex.long ? 'long' : ''}">${ex.q}</div>
+    <div class="exercise-q pulse ${ex.long ? 'long' : ''}">${ex.q}</div>
     ${ex.choices ? '' : '<div class="answer-display" id="answer-display">&nbsp;</div>'}
   `;
 
@@ -96,6 +96,7 @@ function serveNext(session, els, fixedTotal) {
       btn.addEventListener('click', () => {
         const val = Number(btn.dataset.v);
         const res = submitAnswer(session, ex, val, Date.now() - shownAt);
+        haptic(res.correct ? 8 : [10, 40, 10]);
         els.input.querySelectorAll('.choice').forEach(b => b.style.pointerEvents = 'none');
         btn.classList.add(res.correct ? 'picked-good' : 'picked-bad');
         if (!res.correct) {
@@ -125,6 +126,7 @@ function serveNext(session, els, fixedTotal) {
         if (!buffer) return;
         els.input.querySelector('.keypad').style.pointerEvents = 'none';
         const res = submitAnswer(session, ex, Number(buffer), Date.now() - shownAt);
+        haptic(res.correct ? 8 : [10, 40, 10]);
         showFeedback(session, els, res, () => serveNext(session, els, fixedTotal));
         return;
       } else if (buffer.length < 6) buffer += k;
@@ -136,9 +138,13 @@ function serveNext(session, els, fixedTotal) {
 
 function showFeedback(session, els, res, next) {
   if (res.correct) {
+    const fast = res.xp >= 15;
     els.feedback.innerHTML = `
-      <div class="feedback good"><span class="fb-title">Correcto${res.xp >= 15 ? ' · rápido ⚡' : ''}</span></div>`;
-    setTimeout(next, 700);
+      <div class="feedback good">
+        <span class="fb-check"><svg viewBox="0 0 24 24"><path d="M4 12.5 10 18 20 6"/></svg></span>
+        <span class="fb-title">${fast ? '¡Rápido y correcto!' : 'Correcto'}</span>
+      </div>`;
+    setTimeout(next, fast ? 720 : 640);
   } else {
     els.feedback.innerHTML = `
       <div class="feedback bad">
